@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🌍 Trip Assistant</title>
+    <style>
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background: linear-gradient(135deg, #c3ecf7, #a0c1ff);
+          color: #333;
+        }
+        header {
+          padding: 1rem;
+          text-align: center;
+          background: rgba(255, 255, 255, 0.85);
+          backdrop-filter: blur(6px);
+          font-size: 1.5rem;
+          font-weight: bold;
+        }
+        main {
+          display: flex;
+          justify-content: center;
+          padding: 2rem;
+        }
+        form {
+          background: white;
+          padding: 2rem;
+          border-radius: 1rem;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          width: 380px;
+        }
+        form input, form select, form button {
+          padding: 0.6rem;
+          border: 1px solid #ccc;
+          border-radius: 0.5rem;
+          font-size: 1rem;
+        }
+        form button {
+          background: #4a90e2;
+          color: white;
+          cursor: pointer;
+          transition: background 0.3s;
+        }
+        form button:hover {
+          background: #357ab7;
+        }
+        section.results {
+          display: none;
+          flex-direction: column;
+          gap: 2rem;
+          padding: 2rem;
+          max-width: 1000px;
+          margin: auto;
+        }
+        .card {
+          background: white;
+          padding: 1rem;
+          border-radius: 1rem;
+          box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+          margin-top: 0;
+        }
+        ul {
+          list-style: none;
+          padding: 0;
+        }
+        li {
+          margin-bottom: 1rem;
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+        .hotel-img, .activity-img, .airline-logo {
+          width: 80px;
+          height: 60px;
+          object-fit: cover;
+          border-radius: 0.5rem;
+          flex-shrink: 0;
+        }
+        .details {
+          display: flex;
+          flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+<header>🌍 Trip Assistant</header>
+<main>
+    <form id="tripForm">
+        <label>✈️ Departure City</label>
+        <input type="text" id="departure" required>
+
+        <label>🏙️ Arrival City</label>
+        <input type="text" id="arrival" required>
+
+        <label>📅 Departure Date</label>
+        <input type="date" id="dateStart" required>
+
+        <label>📅 Return Date</label>
+        <input type="date" id="dateEnd" required>
+
+        <label>🎯 Travel Style</label>
+        <select id="styles" multiple size="6">
+            <option>Culture</option>
+            <option>Nature</option>
+            <option>Adventure</option>
+            <option>Relaxation</option>
+            <option>Food</option>
+            <option>Shopping</option>
+        </select>
+
+        <button type="submit">Plan My Trip 🚀</button>
+    </form>
+</main>
+
+<section class="results" id="results">
+    <div class="card">
+        <h2>✈️ Flight Options</h2>
+        <ul id="flights"></ul>
+    </div>
+    <div class="card">
+        <h2>🏨 Hotel Options</h2>
+        <ul id="hotels"></ul>
+    </div>
+    <div class="card">
+        <h2>🎡 Activities</h2>
+        <ul id="activities"></ul>
+    </div>
+</section>
+
+<script>
+    const form = document.getElementById('tripForm');
+    const resultsSection = document.getElementById('results');
+    const flightsList = document.getElementById('flights');
+    const hotelsList = document.getElementById('hotels');
+    const activitiesList = document.getElementById('activities');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Collect data
+      const stylesSelect = document.getElementById('styles');
+      const selectedStyles = Array.from(stylesSelect.selectedOptions).map(o => o.value);
+
+      const payload = {
+        departure: document.getElementById('departure').value,
+        arrival: document.getElementById('arrival').value,
+        dateStart: document.getElementById('dateStart').value,
+        dateEnd: document.getElementById('dateEnd').value,
+        styles: selectedStyles
+      };
+
+      // Submit to backend (REST API)
+      const resp = await fetch('/api/trip', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+      });
+
+      // Show results section
+      resultsSection.style.display = 'flex';
+      flightsList.innerHTML = '';
+      hotelsList.innerHTML = '';
+      activitiesList.innerHTML = '';
+
+      const { requestId } = await resp.json();
+
+      const eventSource = new EventSource('/api/trip/stream/' + requestId);
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'flight') {
+          console.log(data)
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <img class="airline-logo" src="${data.payload.logo}" alt="airline">
+            <div class="details">
+              <strong>${data.payload.airline}</strong><br>
+              ${data.payload.origin} → ${data.payload.destination}<br>
+              ${data.payload.date} ${data.payload.time} | 💶 ${data.payload.price}
+            </div>`;
+          flightsList.appendChild(li);
+        } else if (data.type === 'hotel') {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <img class="hotel-img" src="${data.image}" alt="hotel">
+            <div class="details">
+              <strong>${data.name}</strong><br>
+              ⭐ ${data.stars} | 💶 ${data.price}/night
+            </div>`;
+          hotelsList.appendChild(li);
+        } else if (data.type === 'activity') {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <img class="activity-img" src="${data.photo}" alt="activity">
+            <div class="details">
+              <strong>${data.name}</strong><br>
+              🕒 ${data.when}<br>
+              ${data.description}
+            </div>`;
+          activitiesList.appendChild(li);
+        }
+      };
+    });
+</script>
+</body>
+</html>
