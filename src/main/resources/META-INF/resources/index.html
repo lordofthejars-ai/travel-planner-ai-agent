@@ -76,6 +76,81 @@
           align-items: center;
           gap: 1rem;
         }
+        
+        .flight-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid #eee;
+          padding-bottom: 10px;
+          margin-bottom: 15px;
+        }
+        .flight-meta {
+          font-size: 14px;
+          color: #666;
+        }
+        .airline {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .flight-price {
+          font-size: 20px;
+          font-weight: bold;
+          color: #222;
+        }
+        .flight-times {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin: 15px 0;
+        }
+        .flight-time-block {
+          text-align: left;
+        }
+        .flight-time-block flight-time.time {
+          font-size: 18px;
+          font-weight: bold;
+        }
+        .flight-time-block .airport {
+          font-size: 14px;
+          color: #444;
+        }
+        .flight-duration {
+          font-size: 13px;
+          color: #777;
+          text-align: center;
+        }
+        .flight-actions {
+          margin-top: 15px;
+          display: flex;
+          justify-content: flex-end;
+        }
+        .flight-actions {
+          margin-top: 15px;
+          display: flex;
+          justify-content: flex-end;
+        }
+        .flight-btn {
+          background: #1976d2;
+          color: #fff;
+          padding: 8px 16px;
+          border: none;
+          border-radius: 6px;
+          font-size: 14px;
+          cursor: pointer;
+        }
+        .flight-btn:hover {
+          background: #125a9c;
+        }
+        .flight-card {
+          background: #fff;
+          border-radius: 10px;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+          padding: 20px;
+          max-width: 700px;
+          margin: auto;
+        }
         .hotel-img, .activity-img, .airline-logo {
           width: 80px;
           height: 60px;
@@ -179,12 +254,39 @@
           console.log(data)
           const li = document.createElement('li');
           li.innerHTML = `
-            <img class="airline-logo" src="${data.payload.logo}" alt="airline">
-            <div class="details">
-              <strong>${data.payload.airline}</strong><br>
-              ${data.payload.origin} → ${data.payload.destination}<br>
-              ${data.payload.date} ${data.payload.time} | 💶 ${data.payload.price}
-            </div>`;
+            <div class="flight-card">
+              <div class="flight-header">
+                <div class="airline">
+                  <img class="airline-logo" src="${data.payload.logo}" alt="airline">
+                  <div>
+                    <div>${data.payload.airline}</div>
+                    <div class="flight-meta">Flight ${data.payload.code} • ${data.payload.date}</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flight-price">€${data.payload.price}</div>
+                </div>
+              </div>
+
+              <div class="flight-times">
+                <div class="flight-time-block">
+                  <div class="flight-time">${data.payload.time}</div>
+                  <div class="airport">${data.payload.origin}</div>
+                </div>
+                <div class="flight-duration">
+                  ${data.payload.duration}<br/>—
+                </div>
+                <div class="flight-time-block">
+                  <div class="flight-time">${data.payload.arrivingTime}</div>
+                  <div class="airport">${data.payload.destination}</div>
+                </div>
+              </div>
+
+              <div class="flight-actions">
+                <button class="flight-btn">Select flight</button>
+              </div>
+            </div>
+            `;
           flightsList.appendChild(li);
         } else if (data.type === 'hotel') {
           const li = document.createElement('li');

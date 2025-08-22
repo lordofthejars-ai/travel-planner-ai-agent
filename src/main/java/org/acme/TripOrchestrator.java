@@ -46,7 +46,7 @@ public class TripOrchestrator {
 
         sendJson(sse, sink, new TripEvent("flight",
                 new Flight("Air Europa", "https://logo.clearbit.com/aireuropa.com",
-                        req.departure(), req.arrival(), req.dateStart().format(DateTimeFormatter.ISO_DATE), "21:05", 141.20)));
+                        req.departure(), req.arrival(), req.dateStart().format(DateTimeFormatter.ISO_DATE), "21:05", 141.20, "AE-125", "1h 55m", "23:00")));
     }
 
     private void sendJson(Sse sse, SseEventSink sink, TripEvent evt) {
