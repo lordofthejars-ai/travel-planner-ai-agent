@@ -1,6 +1,6 @@
-package org.acme.tools;
+package org.acme.helpers.flights;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import io.quarkus.cache.CacheResult;
 import io.quarkus.rest.client.reactive.ClientQueryParam;
 import io.quarkus.rest.client.reactive.ClientQueryParams;
 import jakarta.ws.rs.GET;
@@ -41,6 +41,7 @@ public interface GoogleFlightsSearchService {
     )
     @Path("/search")
     @GET
+    @CacheResult(cacheName = "return-flights-cache")
     FlightSearchResponse findReturnFlight(
             @RestQuery String departure_id, @RestQuery String arrival_id,
             @RestQuery LocalDate outbound_date, @RestQuery LocalDate return_date,

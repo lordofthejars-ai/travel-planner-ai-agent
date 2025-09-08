@@ -1,4 +1,4 @@
-package org.acme.tools;
+package org.acme.helpers.flights;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -17,6 +17,6 @@ public record FlightSearchResponse(@JsonProperty("best_flights")
                          @JsonProperty("airline_logo") String airlineLogo,
                          @JsonProperty("flight_number") String flightNumber) { }
 
-    public record Airport(String name, String id) {}
+    public record Airport(String name, String id, String time) {}
 
 }

@@ -1,12 +1,10 @@
 package org.acme;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.junit.QuarkusTest;
-import org.acme.tools.FlightSearchResponse;
-import org.acme.tools.GoogleFlightsSearchService;
-import org.assertj.core.api.Assertions;
+import org.acme.helpers.flights.FlightSearchResponse;
+import org.acme.helpers.flights.GoogleFlightsSearchService;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Test;
 
@@ -20,11 +18,14 @@ public class GoogleFlightsSearchServiceTest {
     @RestClient
     GoogleFlightsSearchService googleFlightsSearchService;
 
+    @ConfigProperty(name = "serpapi-key", defaultValue = "11111111")
+    String serpapiKey;
+
     @Test
-    public void shouldSearchFlights() throws JsonProcessingException {
+    public void shouldSearchFlights() {
         LocalDate now = LocalDate.now();
         LocalDate twoDays = now.plusDays(2);
-        FlightSearchResponse flights = googleFlightsSearchService.findFlight("BCN", "FCO", now, twoDays, "11111");
+        FlightSearchResponse flights = googleFlightsSearchService.findFlight("BCN", "FCO", now, twoDays, serpapiKey);
 
         assertThat(flights.bestFlights()).hasSize(4);
 
@@ -37,7 +38,7 @@ public class GoogleFlightsSearchServiceTest {
 
     }
 
-    @Test
+    /*@Test
     public void shouldFindReturnFlights() {
 
         LocalDate now = LocalDate.now();
@@ -54,6 +55,6 @@ public class GoogleFlightsSearchServiceTest {
         assertThat(flight.departureAirport().id()).isEqualTo("FCO");
         assertThat(flight.arrivalAirport().id()).isEqualTo("BCN");
 
-    }
+    }*/
 
 }

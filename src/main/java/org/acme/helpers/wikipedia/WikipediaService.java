@@ -1,6 +1,5 @@
-package org.acme.tools;
+package org.acme.helpers.wikipedia;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import io.quarkus.rest.client.reactive.ClientQueryParam;
 import io.quarkus.rest.client.reactive.ClientQueryParams;
 import jakarta.ws.rs.GET;
@@ -28,12 +27,5 @@ public interface WikipediaService {
     WikiImageResponse searchImage(
             @RestQuery String gsrsearch, @RestQuery int gsrlimit
     );
-
-    /*
-     "https://en.wikipedia.org/w/api.php?action=query&format=json"
-                   + "&prop=pageimages&piprop=original|thumbnail&pithumbsize=400"
-                   + "&generator=search&gsrsearch=" + query + "&gsrlimit=5";
-     */
-
 
 }

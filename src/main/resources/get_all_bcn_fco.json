@@ -1,0 +1,76 @@
+{
+  "outboundFlights": [
+    {
+      "departureAirport": "Josep Tarradellas Barcelona-El Prat Airport",
+      "arrivalAirport": "Leonardo da Vinci International Airport",
+      "departureAirportCode": "BCN",
+      "arrivalAirportCode": "FCO",
+      "departureTime": "2025-08-24T11:55:00",
+      "arrivalTime": "2025-08-24T13:45:00",
+      "duration": 110,
+      "airplane": null,
+      "airline": "Vueling",
+      "price": 212,
+      "airlineLogo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+      "flightNumber": "VY 6108"
+    },
+    {
+      "departureAirport": "Josep Tarradellas Barcelona-El Prat Airport",
+      "arrivalAirport": "Leonardo da Vinci International Airport",
+      "departureAirportCode": "BCN",
+      "arrivalAirportCode": "FCO",
+      "departureTime": "2025-08-24T22:30:00",
+      "arrivalTime": "2025-08-25T00:20:00",
+      "duration": 110,
+      "airplane": "Airbus A320",
+      "airline": "Vueling",
+      "price": 192,
+      "airlineLogo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+      "flightNumber": "VY 6102"
+    }
+  ],
+  "returnFlights": [
+    {
+      "departureAirport": "Leonardo da Vinci International Airport",
+      "arrivalAirport": "Josep Tarradellas Barcelona-El Prat Airport",
+      "departureAirportCode": "FCO",
+      "arrivalAirportCode": "BCN",
+      "departureTime": "2025-08-26T19:20:00",
+      "arrivalTime": "2025-08-26T21:15:00",
+      "duration": 115,
+      "airplane": null,
+      "airline": "Vueling",
+      "price": 223,
+      "airlineLogo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+      "flightNumber": "VY 6103"
+    },
+    {
+      "departureAirport": "Leonardo da Vinci International Airport",
+      "arrivalAirport": "Josep Tarradellas Barcelona-El Prat Airport",
+      "departureAirportCode": "FCO",
+      "arrivalAirportCode": "BCN",
+      "departureTime": "2025-08-26T14:15:00",
+      "arrivalTime": "2025-08-26T16:05:00",
+      "duration": 110,
+      "airplane": null,
+      "airline": "Vueling",
+      "price": 243,
+      "airlineLogo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+      "flightNumber": "VY 6111"
+    },
+    {
+      "departureAirport": "Leonardo da Vinci International Airport",
+      "arrivalAirport": "Josep Tarradellas Barcelona-El Prat Airport",
+      "departureAirportCode": "FCO",
+      "arrivalAirportCode": "BCN",
+      "departureTime": "2025-08-26T19:20:00",
+      "arrivalTime": "2025-08-26T21:15:00",
+      "duration": 115,
+      "airplane": "Airbus A320",
+      "airline": "Vueling",
+      "price": 203,
+      "airlineLogo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+      "flightNumber": "VY 6103"
+    }
+  ]
+}

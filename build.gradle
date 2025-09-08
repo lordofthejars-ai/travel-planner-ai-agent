@@ -14,13 +14,13 @@ dependencies {
     implementation 'io.quarkus:quarkus-rest'
     implementation 'io.quarkus:quarkus-rest-client-jackson'
     implementation 'io.quarkus:quarkus-rest-jackson'
-    implementation 'io.quarkiverse.langchain4j:quarkus-langchain4j-ai-gemini'
+    implementation 'io.quarkiverse.langchain4j:quarkus-langchain4j-openai'
     implementation 'io.quarkus:quarkus-container-image-jib'
     implementation 'io.quarkus:quarkus-arc'
-    implementation 'io.quarkiverse.wiremock:quarkus-wiremock:1.5.1'
+    implementation 'io.quarkus:quarkus-cache'
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.rest-assured:rest-assured'
-    testImplementation("org.assertj:assertj-core:3.27.3")
+    testImplementation 'org.assertj:assertj-core:3.27.3'
 
 
 }

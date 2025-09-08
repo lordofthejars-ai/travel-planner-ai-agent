@@ -63,6 +63,10 @@
           border-radius: 1rem;
           box-shadow: 0 3px 10px rgba(0,0,0,0.1);
         }
+        h1, h2, h3, h4 {
+          border-bottom: 1px solid #ddd;
+          padding-bottom: 4px;
+        }
         h2 {
           margin-top: 0;
         }
@@ -76,7 +80,41 @@
           align-items: center;
           gap: 1rem;
         }
-        
+        code {
+          background: #f4f4f4;
+          padding: 2px 6px;
+          border-radius: 4px;
+          font-family: Consolas, monospace;
+        }
+        pre code {
+          display: block;
+          padding: 12px;
+          overflow-x: auto;
+        }
+        blockquote {
+          border-left: 4px solid #ccc;
+          padding-left: 12px;
+          color: #555;
+          margin: 10px 0;
+        }
+
+        a {
+          color: #007acc;
+          text-decoration: none;
+        }
+        a:hover {
+          text-decoration: underline;
+        }
+
+        #output {
+          max-width: 700px;
+          margin: auto;
+          padding: 20px;
+          background: #fff;
+          border-radius: 12px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
         .flight-header {
           display: flex;
           justify-content: space-between;
@@ -95,7 +133,7 @@
           gap: 10px;
         }
         .flight-price {
-          font-size: 20px;
+          font-size: 15px;
           font-weight: bold;
           color: #222;
         }
@@ -151,6 +189,67 @@
           max-width: 700px;
           margin: auto;
         }
+        .hotel-card {
+          display: flex;
+          background: #fff;
+          border-radius: 12px;
+          overflow: hidden;
+          box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+          margin-bottom: 20px;
+          transition: transform 0.2s ease;
+        }
+        .hotel-card:hover {
+          transform: translateY(-4px);
+        }
+        .hotel-image {
+          width: 250px;
+          height: 180px;
+          object-fit: cover;
+        }
+        .hotel-content {
+          flex: 1;
+          padding: 15px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        .hotel-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+        .hotel-title {
+          font-size: 18px;
+          font-weight: bold;
+          margin: 0;
+        }
+        .hotel-rating {
+          font-size: 14px;
+          color: #555;
+          margin-top: 4px;
+        }
+        .hotel-rating span {
+          color: #f5a623;
+          font-weight: bold;
+        }
+        .hotel-price {
+          font-size: 18px;
+          font-weight: bold;
+          color: #222;
+        }
+        .hotel-amenities {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin-top: 10px;
+        }
+        .amenity {
+          font-size: 13px;
+          color: #555;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
         .hotel-img, .activity-img, .airline-logo {
           width: 80px;
           height: 60px;
@@ -205,16 +304,16 @@
     </div>
     <div class="card">
         <h2>🎡 Activities</h2>
-        <ul id="activities"></ul>
+        <div id="output"></div>
     </div>
 </section>
-
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
 <script>
     const form = document.getElementById('tripForm');
     const resultsSection = document.getElementById('results');
     const flightsList = document.getElementById('flights');
     const hotelsList = document.getElementById('hotels');
-    const activitiesList = document.getElementById('activities');
+    const output = document.getElementById('output');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -242,7 +341,7 @@
       resultsSection.style.display = 'flex';
       flightsList.innerHTML = '';
       hotelsList.innerHTML = '';
-      activitiesList.innerHTML = '';
+      output.innerHTML = '';
 
       const { requestId } = await resp.json();
 
@@ -291,22 +390,36 @@
         } else if (data.type === 'hotel') {
           const li = document.createElement('li');
           li.innerHTML = `
-            <img class="hotel-img" src="${data.image}" alt="hotel">
-            <div class="details">
-              <strong>${data.name}</strong><br>
-              ⭐ ${data.stars} | 💶 ${data.price}/night
-            </div>`;
+
+            <div class="hotel-card">
+                <img src="${data.payload.image}" alt="Hotel" class="hotel-image">
+                <div class="hotel-content">
+                  <div class="hotel-header">
+                    <div>
+                      <h3 class="hotel-title">"${data.payload.name}</h3>
+                      <div class="hotel-rating">
+                        ⭐ <span>${data.payload.rating}</span>
+                      </div>
+                    </div>
+                    <div class="hotel-price">€${data.payload.price}</div>
+                  </div>
+                  <div class="hotel-amenities">
+
+                    <div class="amenity">🏠 Entire villa</div>
+                    <div class="amenity">🛏 Sleeps 15</div>
+                    <div class="amenity">🛋 20 bedrooms</div>
+                    <div class="amenity">❄️ Air conditioning</div>
+                    <div class="amenity">🚌 Airport shuttle</div>
+                    <div class="amenity">👶 Crib</div>
+                    <div class="amenity">🏊 Indoor pool</div>
+                    <div class="amenity">👨‍👩‍👧 Kid-friendly</div>
+                  </div>
+                </div>
+              </div>
+            `;
           hotelsList.appendChild(li);
         } else if (data.type === 'activity') {
-          const li = document.createElement('li');
-          li.innerHTML = `
-            <img class="activity-img" src="${data.photo}" alt="activity">
-            <div class="details">
-              <strong>${data.name}</strong><br>
-              🕒 ${data.when}<br>
-              ${data.description}
-            </div>`;
-          activitiesList.appendChild(li);
+          output.innerHTML = marked.parse(`${data.payload.activities}`);
         }
       };
     });

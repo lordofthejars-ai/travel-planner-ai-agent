@@ -1,4 +1,4 @@
-package org.acme.tools;
+package org.acme.helpers.wikipedia;
 
 import java.util.Map;
 
