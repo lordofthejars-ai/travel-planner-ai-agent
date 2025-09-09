@@ -5,6 +5,7 @@ import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
 import io.quarkiverse.langchain4j.RegisterAiService;
 import io.quarkiverse.langchain4j.ToolBox;
+import io.quarkiverse.langchain4j.mcp.runtime.McpToolBox;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.acme.helpers.wikipedia.WikipediaTools;
 
@@ -55,7 +56,7 @@ public interface ActivityPlannerService {
             
             Important: Only return the JSON document, no text or markdown format.
             """)
-    @ToolBox(WikipediaTools.class)
+    @McpToolBox("wikimedia")
     Itineraries createItinerary(String destination,
                                     LocalDate departure,
                                     LocalDate arrival,

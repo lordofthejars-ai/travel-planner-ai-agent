@@ -37,6 +37,8 @@ public class ItineraryOrchestrator {
                         String.join(",", tripRequest.styles())
                 );
 
+        logger.infof("Planned %s", itineraries);
+
         try {
             return this.activityRendererService.renderToMarkdown(
                     mapper.writeValueAsString(itineraries));

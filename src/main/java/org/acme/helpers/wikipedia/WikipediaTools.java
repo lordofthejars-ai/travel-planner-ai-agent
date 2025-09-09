@@ -6,7 +6,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -14,7 +13,6 @@ import java.util.Map;
 @ApplicationScoped
 public class WikipediaTools {
 
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(WikipediaTools.class);
 
     @RestClient
     WikipediaService wikipediaService;
