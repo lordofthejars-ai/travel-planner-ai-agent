@@ -2,11 +2,15 @@ package org.acme;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.langchain4j.agentic.AgenticServices;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.sse.OutboundSseEvent;
 import jakarta.ws.rs.sse.Sse;
 import jakarta.ws.rs.sse.SseEventSink;
+import org.acme.agent.FlightExpert;
+import org.acme.agent.HotelExpert;
+import org.acme.agent.TransportAndAccomodationAgent;
 import org.acme.dto.ErrorDto;
 import org.acme.dto.FlightDto;
 import org.acme.dto.HotelDto;
@@ -25,15 +29,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 
 @ApplicationScoped
 public class TripOrchestrator {
 
-    @Inject
+    /**@Inject
     FlightOrchestrator flightOrchestrator;
 
     @Inject
-    HotelOrchestrator hotelOrchestrator;
+    HotelOrchestrator hotelOrchestrator;**/
 
     @Inject
     ItineraryOrchestrator itineraryOrchestrator;
@@ -65,11 +70,8 @@ public class TripOrchestrator {
             return;
         }
 
-        logger.info(">>>> Finding Flights");
-        BestFlights bestFlights = findFlights(sse, sink, req);
-
-        logger.info(">>>> Finding Hotels");
-        findHotels(sse, sink, req);
+        logger.info(">>>> Finding Flights and Hotels");
+        BestFlights bestFlights = findFlightAndHotels(sse, sink, req);
 
         logger.info(">>>> Finding Itineraries");
         findItineraries(sse, sink, req, bestFlights);
@@ -86,14 +88,60 @@ public class TripOrchestrator {
 
     }
 
-    private void findHotels(Sse sse, SseEventSink sink, TripRequest req) {
 
-        HotelResults hotelResults = hotelOrchestrator.planHotels(req);
+    /**@Inject
+    ExecutorService executorService;**/
+
+    @Inject
+    TransportAndAccomodationAgent transportAndAccomodationAgent;
+
+    /**@Inject
+    FlightExpert flightExpert;
+
+    @Inject
+    HotelExpert hotelExpert;**/
+
+    private BestFlights findFlightAndHotels(Sse sse, SseEventSink sink, TripRequest req) {
+
+        /**TransportAndAccomodationAgent transportAndAccomodationAgent = AgenticServices
+                .parallelBuilder(TransportAndAccomodationAgent.class)
+                .executor(executorService)
+                .subAgents(flightExpert, hotelExpert)
+                .outputName("accomodation")
+                .output(agentScope -> {
+                    FlightResults flights = agentScope.readState("flights", new FlightResults(Set.of(), Set.of()));
+                    HotelResults hotels = agentScope.readState("hotels", new HotelResults(List.of()));
+                    return new TransportAndAccomodationAgent.TransportAccomodation(flights, hotels);
+                })
+                .build();**/
+
+        TransportAndAccomodationAgent.TransportAccomodation transportAccomodation = transportAndAccomodationAgent.plan(req);
+
+        FlightResults flightResults = transportAccomodation.flightResults();
+        List<FlightDto> listOfFlights = toListOfFlights(flightResults);
+
+        for(FlightDto flightDto : listOfFlights) {
+            sendJson(sse, sink, new TripEvent("flight", flightDto));
+        }
+
+        Optional<FlightResults.Flight> bestOutboundFlight = flightResults.outboundFlights()
+                    .stream()
+                    .min(Comparator.comparing(FlightResults.Flight::arrivalTime));
+
+        Optional<FlightResults.Flight> bestReturnFlight = flightResults.returnFlights()
+                    .stream()
+                    .max(Comparator.comparing(FlightResults.Flight::departureTime));
+
+        BestFlights bestFlights = new BestFlights(bestOutboundFlight.get(), bestReturnFlight.get());
+
+        HotelResults hotelResults = transportAccomodation.hotelResults();
         List<HotelDto> listOfHotels = toListOfHotels(hotelResults);
 
         for(HotelDto hotelDto : listOfHotels) {
             sendJson(sse, sink, new TripEvent("hotel", hotelDto));
         }
+
+        return bestFlights;
 
     }
 
@@ -117,33 +165,6 @@ public class TripOrchestrator {
 
         public LocalTime bestReturnTime() {
             return bestReturnFlight.departureTime().toLocalTime();
-        }
-    }
-
-    private BestFlights findFlights(Sse sse, SseEventSink sink, TripRequest req) {
-        try {
-            FlightResults flightResults = flightOrchestrator.planFlights(req);
-            List<FlightDto> listOfFlights = toListOfFlights(flightResults);
-
-            for(FlightDto flightDto : listOfFlights) {
-                sendJson(sse, sink, new TripEvent("flight", flightDto));
-            }
-
-            Optional<FlightResults.Flight> bestOutboundFlight = flightResults.outboundFlights()
-                    .stream()
-                    .min(Comparator.comparing(FlightResults.Flight::arrivalTime));
-
-            Optional<FlightResults.Flight> bestReturnFlight = flightResults.returnFlights()
-                    .stream()
-                    .max(Comparator.comparing(FlightResults.Flight::departureTime));
-
-            return new BestFlights(bestOutboundFlight.get(), bestReturnFlight.get());
-
-        } catch (JsonProcessingException e) {
-            logger.error("Error Searching Flights", e);
-            sendJson(sse, sink, new TripEvent("error", new ErrorDto(e.getMessage())));
-
-            return null;
         }
     }
 
