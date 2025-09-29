@@ -89,21 +89,21 @@ public class TripOrchestrator {
     }
 
 
+    @Inject
+    ExecutorService executorService;
+
     /**@Inject
-    ExecutorService executorService;**/
+    TransportAndAccomodationAgent transportAndAccomodationAgent;**/
 
     @Inject
-    TransportAndAccomodationAgent transportAndAccomodationAgent;
-
-    /**@Inject
     FlightExpert flightExpert;
 
     @Inject
-    HotelExpert hotelExpert;**/
+    HotelExpert hotelExpert;
 
     private BestFlights findFlightAndHotels(Sse sse, SseEventSink sink, TripRequest req) {
 
-        /**TransportAndAccomodationAgent transportAndAccomodationAgent = AgenticServices
+        TransportAndAccomodationAgent transportAndAccomodationAgent = AgenticServices
                 .parallelBuilder(TransportAndAccomodationAgent.class)
                 .executor(executorService)
                 .subAgents(flightExpert, hotelExpert)
@@ -113,7 +113,7 @@ public class TripOrchestrator {
                     HotelResults hotels = agentScope.readState("hotels", new HotelResults(List.of()));
                     return new TransportAndAccomodationAgent.TransportAccomodation(flights, hotels);
                 })
-                .build();**/
+                .build();
 
         TransportAndAccomodationAgent.TransportAccomodation transportAccomodation = transportAndAccomodationAgent.plan(req);
 
