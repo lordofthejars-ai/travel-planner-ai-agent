@@ -1,14 +1,14 @@
 package org.acme.agent;
 
 import dev.langchain4j.agentic.Agent;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.acme.TripRequest;
 import org.acme.helpers.hotels.HotelFinderTool;
 import org.acme.helpers.hotels.HotelResults;
 
 
-@ApplicationScoped
+@Singleton
 public class HotelExpert {
 
     @Inject

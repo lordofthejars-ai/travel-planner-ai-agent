@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.agentic.Agent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.acme.TripRequest;
 import org.acme.helpers.flights.FlightFinderTool;
 import org.acme.helpers.flights.FlightResults;
@@ -12,7 +13,7 @@ import org.acme.helpers.flights.FlightResults;
 import java.util.List;
 import java.util.Map;
 
-@ApplicationScoped
+@Singleton
 public class FlightExpert {
 
     @Inject
