@@ -43,6 +43,10 @@ tasks.register('downloadFile', Download) {
 
 compileJava.finalizedBy downloadFile
 
+tasks.quarkusDev {
+    jvmArgs = ['--add-opens', 'java.base/java.lang=ALL-UNNAMED']
+}
+
 test {
     systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
     jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")

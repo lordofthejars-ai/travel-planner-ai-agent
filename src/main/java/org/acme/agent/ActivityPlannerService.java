@@ -1,11 +1,15 @@
 package org.acme.agent;
 
+import dev.langchain4j.agentic.Agent;
+import dev.langchain4j.agentic.agent.AgentResponse;
+import dev.langchain4j.agentic.declarative.AfterAgentInvocation;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
 import io.quarkiverse.langchain4j.RegisterAiService;
 import io.quarkiverse.langchain4j.ToolBox;
 import io.quarkiverse.langchain4j.mcp.runtime.McpToolBox;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.acme.helpers.wikipedia.WikipediaTools;
 
@@ -14,8 +18,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
-@RegisterAiService
-@ApplicationScoped
 @SystemMessage("""
         You are a smart travel planner. Your job is to help users plan their trips.
         You may call available tools to propose activities.
@@ -41,7 +43,7 @@ public interface ActivityPlannerService {
             The returned itinerary should contain an ordered list by time of all elements with a title, a description, the day and time (in ISO-8601), and the image URL.
             All in a JSON document.
             
-            An example of document can be: 
+            An example of document is: 
             
             {
                 "itineraries": [
@@ -56,13 +58,19 @@ public interface ActivityPlannerService {
             
             Important: Only return the JSON document, no text or markdown format.
             """)
+    @Agent("Creates a trip itinerary from a location and days")
     @McpToolBox("wikimedia")
-    Itineraries createItinerary(String destination,
+    String createItinerary(String destination,
                                     LocalDate departure,
                                     LocalDate arrival,
                                     LocalTime arrivalTime,
                                     LocalTime departureTime,
                                     String interests);
 
+    @AfterAgentInvocation
+    static void afterAgentInvocation(AgentResponse response) {
+        Log.infof("Generated itinerary: %s",
+                response.output());
+    }
 
 }

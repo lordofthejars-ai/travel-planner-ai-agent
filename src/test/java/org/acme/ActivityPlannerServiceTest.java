@@ -1,5 +1,7 @@
 package org.acme;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.acme.agent.ActivityPlannerService;
@@ -20,8 +22,11 @@ class ActivityPlannerServiceTest {
     @Inject
     ActivityPlannerService activityPlannerService;
 
+    @Inject
+    ObjectMapper objectMapper;
+
     @Test
-    void shouldReturnAListOfActivities() {
+    void shouldReturnAListOfActivities() throws JsonProcessingException {
 
         LocalDate departure = LocalDate.now().plusDays(1);
         LocalDate returnHome = departure.plusDays(3);
@@ -32,8 +37,10 @@ class ActivityPlannerServiceTest {
         String interest = "music, culture";
         String city = "Rome";
 
-        Itineraries itineraries = activityPlannerService.createItinerary(city, departure,
+        String itin = activityPlannerService.createItinerary(city, departure,
                 returnHome, arrivalTime, returnHomeTime, interest);
+
+        Itineraries itineraries = objectMapper.readValue(itin, Itineraries.class);
 
         assertThat(itineraries.itineraries()).hasSizeGreaterThan(1);
 

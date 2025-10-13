@@ -10,6 +10,7 @@ import jakarta.ws.rs.sse.Sse;
 import jakarta.ws.rs.sse.SseEventSink;
 import org.acme.agent.FlightExpert;
 import org.acme.agent.HotelExpert;
+import org.acme.agent.ItineraryAgent;
 import org.acme.agent.TransportAndAccomodationAgent;
 import org.acme.dto.ErrorDto;
 import org.acme.dto.FlightDto;
@@ -33,15 +34,6 @@ import java.util.concurrent.ExecutorService;
 
 @ApplicationScoped
 public class TripOrchestrator {
-
-    /**@Inject
-    FlightOrchestrator flightOrchestrator;
-
-    @Inject
-    HotelOrchestrator hotelOrchestrator;**/
-
-    @Inject
-    ItineraryOrchestrator itineraryOrchestrator;
 
     @Inject
     Logger logger;
@@ -77,12 +69,18 @@ public class TripOrchestrator {
         findItineraries(sse, sink, req, bestFlights);
     }
 
+    @Inject
+    ItineraryAgent itineraryAgent;
+
     private void findItineraries(Sse sse, SseEventSink sink,
                                  TripRequest req, BestFlights bestFlights) {
 
-        String itinerary = this.itineraryOrchestrator
-                .planItinerary(req, bestFlights.bestOutboundTime(),
-                        bestFlights.bestReturnTime());
+
+        String itinerary = itineraryAgent.createItinerary(req.arrival(),
+                req.dateStart(), req.dateEnd(),
+                bestFlights.bestOutboundTime(), bestFlights.bestReturnTime(),
+                String.join(",", req.styles()));
+
 
         sendJson(sse, sink, new TripEvent("activity", new ItineraryDto(itinerary)));
 
@@ -91,9 +89,6 @@ public class TripOrchestrator {
 
     @Inject
     ExecutorService executorService;
-
-    /**@Inject
-    TransportAndAccomodationAgent transportAndAccomodationAgent;**/
 
     @Inject
     FlightExpert flightExpert;
